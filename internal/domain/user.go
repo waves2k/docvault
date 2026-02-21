@@ -6,6 +6,14 @@ import (
 	"github.com/google/uuid"
 )
 
+type UserRole string
+
+const (
+	RoleUser    UserRole = "user"
+	RoleAdmin   UserRole = "admin"
+	RoleAuditor UserRole = "auditor"
+)
+
 type User struct {
 	Id           uuid.UUID `db:"id" json:"id"`
 	Email        string    `db:"email" json:"email"`

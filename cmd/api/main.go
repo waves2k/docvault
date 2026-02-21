@@ -10,15 +10,33 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/waves2k/docvault/internal/config"
+	"github.com/waves2k/docvault/internal/handler/auth_handler"
+	"github.com/waves2k/docvault/internal/repository"
+	"github.com/waves2k/docvault/internal/service"
 )
 
 func main() {
 
-	// get config
+	// getting config
 
-	// configure database
+	conf := config.Load()
+	// configing database
 
-	// configure endpoints, setup router
+	conn, err := pgx.Connect(context.Background(), conf.DSN())
+	if err != nil {
+		panic(err)
+	}
+
+	// configuring repositories
+	userRepo := repository.NewUserRepo(conn)
+
+	// configuring services
+	authService := service.NewAuthService(userRepo, conf.JWTSecret)
+
+	// configing endpoints, setup router
 	router := http.NewServeMux()
 
 	router.HandleFunc("GET /test", func(w http.ResponseWriter, r *http.Request) {
@@ -29,8 +47,8 @@ func main() {
 		w.Write(bytes)
 	})
 
-	// router.HandleFunc("POST /register", handler.Register())
-	// router.HandleFunc("POST /login", handler.Login())
+	router.HandleFunc("POST /register", auth_handler.Register(authService))
+	router.HandleFunc("POST /login", auth_handler.Login(authService))
 	// router.HandleFunc("POST /documents", handler.CreateDocument())
 
 	// setup server
